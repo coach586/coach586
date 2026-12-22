@@ -1,1 +1,897 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Geheimnis der Erde</title>
+
+<style>
+:root {
+  --gold:#ffd36e;
+  --panel:rgba(5,10,17,.91);
+  --text:#f7f9ff;
+}
+
+* { box-sizing:border-box; }
+
+html {
+  min-height:100%;
+  -webkit-text-size-adjust:100%;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100svh;
+  padding:clamp(10px,2.2vw,24px);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  background:
+    linear-gradient(rgba(0,5,10,.48),rgba(0,4,9,.78)),
+    url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2400&q=90")
+    center/cover fixed;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+
+main {
+  width:min(1120px,100%);
+  margin:auto;
+}
+
+
+label {
+  font-family:futura,sans-serif;
+}
+
+
+  
+
+
+.screen { display:none; animation:fade .4s ease; }
+.screen.active { display:block; }
+
+@keyframes fade {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:none}
+}
+
+h1 {
+  text-align:center;
+  font-size:clamp(1.7rem,5vw,3.3rem);
+  line-height:1.12;
+  margin:0 0 10px;
+  text-shadow:0 3px 18px #000;
+}
+
+h2 { text-align:center; font-size:clamp(1.2rem,3vw,1.6rem); }
+
+.subtitle {
+  text-align:center;
+  color:#d4dfeb;
+  margin:0 0 clamp(16px,3vw,26px);
+  line-height:1.5;
+}
+
+.panel {
+  min-width:0;
+  background:var(--panel);
+  border:1px solid rgba(190,215,235,.4);
+  border-radius:18px;
+  padding:clamp(14px,3vw,30px);
+  box-shadow:0 15px 45px #000a;
+  backdrop-filter:blur(12px);
+}
+
+.intro {
+  width:min(760px,100%);
+  margin:auto;
+  text-align:center;
+}
+
+.intro-copy {
+  white-space:pre-line;
+  line-height:1.8;
+  font-size:clamp(1rem,2.3vw,1.12rem);
+  margin:clamp(18px,4vw,28px) auto;
+  color:#e3ebf4;
+}
+
+button {
+  min-height:44px;
+  border:1px solid #ffe0a0;
+  border-radius:11px;
+  padding:12px 21px;
+  color:white;
+  font-weight:bold;
+  font-size:1rem;
+  background:linear-gradient(145deg,#b8792b,#684018);
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:.18s;
+}
+
+button:hover {
+  filter:brightness(1.2);
+  transform:translateY(-2px);
+}
+
+button.secondary {
+  background:linear-gradient(145deg,#485461,#222b35);
+  border-color:#8795a5;
+}
+
+.actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.form {
+  width:min(440px,100%);
+  margin:22px auto 0;
+}
+
+label {
+  display:block;
+  text-align:left;
+  margin:15px 0 7px;
+  color:#e2eaf2;
+}
+
+input {
+  display:block;
+  width:100%;
+  min-height:46px;
+  padding:13px 14px;
+  border:1px solid #718398;
+  border-radius:9px;
+  background:#030810;
+  color:white;
+  font-size:16px;
+}
+
+input:focus {
+  outline:2px solid #ffd36e66;
+  border-color:var(--gold);
+}
+
+.error {
+  color:#ffaaaa;
+  min-height:24px;
+  text-align:center;
+  margin:10px 0;
+}
+
+/* Rätsel-Layout: Spalten schrumpfen ohne Überlaufen */
+.columns {
+  display:grid;
+  grid-template-columns:minmax(0,1.18fr) minmax(260px,.82fr);
+  gap:clamp(12px,2vw,18px);
+  margin-top:22px;
+  align-items:stretch;
+}
+
+.earth-panel {
+  position:relative;
+  min-width:0;
+  min-height:clamp(350px,48vw,570px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.help-tag {
+  position:absolute;
+  z-index:5;
+  left:clamp(10px,1.5vw,16px);
+  top:clamp(10px,1.5vw,15px);
+  padding:7px 11px;
+  border-radius:8px;
+  background:#02070dcc;
+  border:1px solid #a9bfd044;
+  color:#cbd9e5;
+  font-size:.75rem;
+  letter-spacing:1.7px;
+}
+
+/* Die Erde bleibt quadratisch und wird proportional skaliert. */
+.earth-wrap {
+  position:relative;
+  flex:0 1 auto;
+  width:min(100%,510px,62vh);
+  aspect-ratio:1 / 1;
+  margin:12px auto 0;
+  isolation:isolate;
+}
+
+.earth-photo {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  border-radius:50%;
+  box-shadow:
+    0 0 18px #5aa9e077,
+    0 0 45px #3985bd44;
+}
+
+.latitude-overlay {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+.latitude-overlay .earth-lines {
+  clip-path:circle(46.5% at 50% 50%);
+}
+
+.latitude-overlay path {
+  fill:none;
+  stroke:#ffd36e;
+  stroke-width:2.7;
+  stroke-dasharray:8 7;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 5px #ffd36e);
+}
+
+/* Beschriftungen beziehen ihre Prozentposition jetzt auf den Erd-Kreis. */
+.degree {
+  position:absolute;
+  z-index:4;
+  transform:translate(-50%,-50%);
+  padding:7px 10px;
+  border:1px solid #ffd36e99;
+  border-radius:8px;
+  background:rgba(0,5,12,.94);
+  color:#ffe2a1;
+  font-size:clamp(.68rem,1.35vw,.92rem);
+  white-space:nowrap;
+  text-shadow:0 2px 5px #000;
+  box-shadow:0 3px 12px #0009;
+  max-width:90%;
+}
+
+.degree.north { top:29%; left:69%; }
+.degree.south { top:61%; left:80%; }
+
+/* Schwebende Wörter */
+.words-panel {
+  min-width:0;
+  min-height:clamp(350px,48vw,570px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(25px,4vw,48px);
+  position:relative;
+  overflow:hidden;
+}
+
+.words-heading {
+  position:absolute;
+  top:24px;
+  left:10px;
+  right:10px;
+  text-align:center;
+  font-size:1.05rem;
+  font-weight:bold;
+  color:#edf5ff;
+}
+
+.word {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  text-align:center;
+  font-size:clamp(2rem,5vw,3.7rem);
+  font-weight:900;
+  letter-spacing:clamp(2px,.7vw,5px);
+  animation:float 4s ease-in-out infinite;
+}
+
+.word:first-of-type {
+  color:#ffbd55;
+  text-shadow:0 0 24px #ff9f2488;
+}
+
+.word:last-of-type {
+  color:#69c9eb;
+  text-shadow:0 0 24px #269fff88;
+  animation-delay:-2s;
+}
+
+@keyframes float {
+  0%,100% {transform:translateY(0) rotate(-2deg)}
+  50% {transform:translateY(-13px) rotate(2deg)}
+}
+
+.winner {
+  color:var(--gold);
+  font-size:clamp(1.5rem,4vw,2.7rem);
+  font-weight:bold;
+  letter-spacing:clamp(2px,.8vw,5px);
+  text-align:center;
+  margin:25px 0;
+  overflow-wrap:anywhere;
+}
+
+.admin-table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+}
+
+.admin-table th,.admin-table td {
+  text-align:left;
+  padding:11px;
+  border-bottom:1px solid #71839855;
+  overflow-wrap:anywhere;
+}
+
+.admin-table th { color:var(--gold); }
+.scroll { overflow-x:auto; }
+
+.small {
+  color:#c0ccd8;
+  text-align:center;
+  font-size:.85rem;
+  line-height:1.5;
+}
+
+/* Bildseite nach "Du bist leider zu spät" */
+.late-gift-image {
+  display:block;
+  width:100%;
+  max-width:900px;
+  max-height:75vh;
+  height:auto;
+  object-fit:contain;
+  margin:22px auto 0;
+  border-radius:12px;
+  border:1px solid rgba(190,215,235,.35);
+  box-shadow:0 12px 35px #0009;
+}
+
+footer {
+  text-align:center;
+  margin-top:18px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* Tablet und Smartphone im Hochformat */
+@media (max-width:760px) {
+  body {
+    padding:12px;
+    background-attachment:scroll;
+  }
+
+  .columns {
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+
+  .earth-panel {
+    min-height:0;
+    padding:clamp(42px,8vw,58px) 12px 18px;
+  }
+
+  .earth-wrap {
+    width:min(100%,430px,78vw);
+    margin:0 auto;
+  }
+
+  .words-panel {
+    min-height:260px;
+    gap:26px;
+    padding-top:65px;
+  }
+
+  .words-heading { top:18px; }
+
+  .degree {
+    font-size:clamp(.62rem,2.2vw,.82rem);
+    padding:6px 8px;
+  }
+
+  .degree.north { top:29%; left:69%; }
+  .degree.south { top:61%; left:44%; }
+
+  .admin-table { min-width:470px; }
+}
+
+
+
+
+#lateMessage {
+  font-size:20px;
+  line-height:1.6;
+}
+
+
+#introMessage {
+  font-size:20px;
+  line-height:1.6;
+}
+
+
+
+
+/* Kleine Smartphones */
+@media (max-width:420px) {
+  body { padding:8px; }
+
+  .panel { border-radius:14px; }
+
+  .earth-panel { padding-left:8px; padding-right:8px; }
+
+  .earth-wrap { width:min(100%,calc(100vw - 52px)); }
+
+  .degree {
+    font-size:clamp(.58rem,2.5vw,.7rem);
+    padding:5px 6px;
+  }
+
+  .actions { gap:8px; }
+  .actions button { flex:1 1 135px; }
+}
+
+/* Tablet/Handy im Querformat: kompakter, damit alles in die Höhe passt. */
+@media (max-width:900px) and (orientation:landscape) {
+  body { padding:8px 12px; }
+
+  .columns {
+    grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);
+  }
+
+  .earth-panel,.words-panel {
+    min-height:min(72vh,460px);
+  }
+
+  .earth-wrap {
+    width:min(100%,min(430px,65vh));
+  }
+
+  .words-panel { gap:22px; }
+}
+
+/* Sehr niedrige Displays */
+@media (max-height:520px) and (orientation:landscape) {
+  body { align-items:flex-start; }
+  .earth-panel,.words-panel { min-height:300px; }
+  .earth-wrap { width:min(100%,280px); }
+  h1 { font-size:clamp(1.5rem,4vw,2.4rem); }
+}
+
+/* Bewegungen auf Wunsch des Geräts reduzieren */
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    scroll-behavior:auto !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<!-- EINLEITUNG -->
+
+<section id="intro" class="screen active">
+  <div class="panel intro">
+    <h1>TIME</h1>
+   
+
+    <div class="intro-copy" id="introText"></div>
+
+    <button onclick="show('puzzle')">
+      Rätsel fortsetzen 
+    </button>
+  </div>
+</section>
+
+<!-- RÄTSELSEITE -->
+
+<section id="puzzle" class="screen">
+
+  
+  <p class="subtitle"; style="font-family: futura, sans-serif; font-size: 24px;">Wer die Antwort jetzt noch nicht weiß der vergleicht selten zwischen klein und groß, obwohl er anfangs selbst einmal ganz klein war. Nachdem ihm im Deutschunterricht die ersten Buchstaben, alphabetisch, beigebracht wurden ging es seitdem immer abwechselnd mit der Mathematik.</p>
+
+  <div class="columns">
+
+    <div class="panel earth-panel">
+
+      <span class="help-tag">Hilfestellung</span>
+
+      <div class="earth-wrap">
+
+        <img
+          class="earth-photo"
+          alt="Realistische Erde aus dem Weltraum"
+          src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=1000&q=90">
+
+        <svg class="latitude-overlay"
+             viewBox="0 0 1000 1000"
+             preserveAspectRatio="none"
+             aria-hidden="true">
+
+          <defs>
+            <clipPath id="earthClip">
+              <circle cx="500" cy="500" r="465"/>
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#earthClip)" class="earth-lines">
+
+            <!-- 38 Grad nördlich -->
+            <path d="M35 335 Q500 280 965 335"/>
+
+            <!-- 23,5 Grad südlich -->
+          
+<path d="M45 595 Q400 650 755 620"/>
+
+          </g>
+        </svg>
+
+        <span class="degree north">
+          38° N → 3;8
+        </span>
+
+        <span class="degree south">
+          23,5° S → 2;3;5
+        </span>
+
+      </div>
+    </div>
+
+    <!-- EIGENE BOX FÜR DIE WÖRTER -->
+
+    <div class="panel words-panel">
+      <div class="word">EDAE</div>
+      <div class="word">Djemaa</div>
+    </div>
+
+  </div>
+
+  <!-- CODEEINGABE -->
+
+  <div class="panel" style="margin-top:18px">
+    <h2>Dein Zugang zum Geheimnis</h2>
+
+    <div class="form">
+
+      <label for="initials">Schreibe den dritten Buchstaben von deinem Vornamen und den ersten Buchstaben von deinem Nachnamen in Großbuchstaben in das Feld. Es gelten keine Spitznamen.  </label>
+      <input id="initials" maxlength="2"
+             placeholder="z. B. Fabian Thiele -> BT" autocomplete="off">
+
+      <label for="code">Habt ihr das Rätsel gelöst bekommt ihr einen Rätsel-Code. Diesen müsst ihr in das Feld eingeben. Seid ihr die Ersten habt ihr gewonnen!</label>
+      <input id="code" placeholder="Rätsel-Code eingeben"
+             autocomplete="off">
+
+      <div class="error" id="error"></div>
+
+      <div class="actions">
+        <button onclick="submitCode()">Code prüfen</button>
+        <button class="secondary" onclick="show('intro')">Zurück</button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- GEWONNEN -->
+
+<section id="success" class="screen">
+  <div class="panel intro">
+    <h1>Geschafft!</h1>
+        <p>Du hast das Geheimnis als Erste/r gelöst.
+Schicke mir folgenden Code über WhatsApp und du bekommst als erste/r das Geschenk.</p>
+    <div class="winner" id="solution"></div>
+    <p id="winnerText"></p>
+  </div>
+</section>
+
+<!-- ZU SPÄT -->
+
+<section id="late" class="screen">
+  <div class="panel intro">
+    <h1>Du bist leider zu spät</h1>
+    <p id="lateMessage"></p>
+    <div class="actions" style="margin-top:22px">
+      <button onclick="show('lateImage')">Bild ansehen</button>
+    </div>
+  </div>
+</section>
+
+<!-- BILDSEITE FÜR ALLE, DIE ZU SPÄT SIND -->
+<section id="lateImage" class="screen">
+  <div class="panel intro">
+    <h1>Ein erster Vorgeschmack</h1>
+
+    <!-- ERSETZE "DEIN-BILD-HIER.jpg" DURCH DEN DATEINAMEN DEINES BILDES -->
+    <img
+      class="late-gift-image"
+      src="https://1drv.ms/i/c/0a083aa8b31964a0/IQSFy5KXEZJpRKvwJM1TgouUAVCEi_C0xJ1dvk73oBZU_Ao" 
+      alt="Bild zum Weihnachtsgeschenk">
+
+    <div class="actions" style="margin-top:22px">
+      <button class="secondary" onclick="show('late')">Zurück</button>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN LOGIN -->
+
+<section id="adminLogin" class="screen">
+  <div class="panel intro">
+    <h1>Admin-Bereich</h1>
+
+    <div class="form">
+      <label for="adminCode">Admin-Code</label>
+      <input id="adminCode" type="password">
+
+      <div class="error" id="adminError"></div>
+
+      <button onclick="adminLogin()">Anmelden</button>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="screen">
+  <div class="panel">
+    <h1>Admin-Übersicht</h1>
+
+    <h2>Kürzel und persönliche Geheimwörter</h2>
+    <p class="small">Lege für jedes Kürzel das persönliche Geheimwort fest, das dieser Spieler erhält, wenn er das Rätsel als Erste/r löst.</p>
+
+    <div class="form">
+      <label for="newInitials">Kürzel (genau zwei Buchstaben)</label>
+      <input id="newInitials" maxlength="2" placeholder="z. B. XY" autocomplete="off">
+
+      <label for="newPersonalWord">Geheimwort für dieses Kürzel</label>
+      <input id="newPersonalWord" placeholder="z. B. ZUG" autocomplete="off">
+
+      <div class="actions" style="margin-top:14px">
+        <button onclick="addOrUpdateWord()">Kürzel und Geheimwort speichern</button>
+      </div>
+      <div class="error" id="settingsMessage"></div>
+    </div>
+
+    <h2>Deine Zuordnungen</h2>
+    <div class="scroll">
+      <table class="admin-table">
+        <thead><tr><th>Kürzel</th><th>Persönliches Geheimwort</th><th>Aktion</th></tr></thead>
+        <tbody id="codeRows"></tbody>
+      </table>
+    </div>
+
+    <p class="small">
+      Das Rätsel-Passwort ist für alle gleich: <b>sc</b>. Nur das angezeigte Geheimwort unterscheidet sich je nach Kürzel.
+    </p>
+
+    <div class="actions" style="margin-top:22px">
+      <button class="secondary" onclick="show('intro')">Zur Startseite</button>
+      <button class="secondary" onclick="resetRound()">Runde zurücksetzen</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <button class="secondary"
+          style="padding:9px 16px;font-size:.85rem"
+          onclick="show('adminLogin')">
+    Admin
+  </button>
+</footer>
+
+</main>
+
+<script>
+const CONFIG = {
+  puzzleCode: "sc",
+  adminCode: "Admin",
+  lateText:
+    "Leider war schon jemand schneller als du. Aber keine Sorge, jeder bekommt einmal das Geschenk. Ein Buch an dem ich fast drei Jahre lang gearbeitet habe. Auch wenn du zu spät bist bekommst du schon einmal einen groben Überblick über die Story.",
+  introText:
+    "Hallo, mein Name ist Stefa<span style='color:#3C8DC3; font-weight:bold;'>N</span>. Ich habe ein Rätsel für euch vorbereitet hinter dem sich ein sp<span style='color:#3C8DC3; font-weight:bold;'>E</span>zielles Weihnachtsgeschenk versteckt.\n" +
+    "Es gibt jedoch nur eine/ einen der es als erste/ erster in den Händen h<span style='color:#3C8DC3; font-weight:bold;'>A</span>lten darf. \n" +
+    "Nur der/ die schnellste kann es scha<span style='color:#3C8DC3; font-weight:bold;'>F</span>fen! Achtet auf jedes Detail, denn es könnte entscheident sein."
+};
+
+// Nach dem Bereitstellen des Google Apps Scripts hier die Web-App-URL eintragen.
+const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwtbbtRwAt7vmH58fL8dI1OvgSEnLD4iuGgeb7-FOnsJqe8ycH-CwqLDkpRMTmj8BLK/exec";
+
+document.getElementById("introText").innerHTML = CONFIG.introText;
+document.getElementById("lateMessage").textContent = CONFIG.lateText;
+
+function googleSheetsRequest(params) {
+  return new Promise((resolve, reject) => {
+    if (!GOOGLE_SHEETS_API_URL || GOOGLE_SHEETS_API_URL.includes("HIER_DIE_")) {
+      reject(new Error("Bitte zuerst die Google-Apps-Script-URL in der HTML-Datei eintragen."));
+      return;
+    }
+    const callbackName = "gsCallback_" + Math.random().toString(36).slice(2);
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Zeitüberschreitung. Bitte prüfe die Verbindung zu Google Sheets."));
+    }, 15000);
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+    window[callbackName] = result => {
+      cleanup();
+      if (result && result.ok) resolve(result);
+      else reject(new Error((result && result.error) || "Die Anfrage ist fehlgeschlagen."));
+    };
+    const query = new URLSearchParams({ ...params, callback: callbackName, _: Date.now() });
+    script.src = GOOGLE_SHEETS_API_URL + "?" + query.toString();
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Google Sheets konnte nicht erreicht werden."));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+async function addOrUpdateWord() {
+  const initialsInput = document.getElementById("newInitials");
+  const wordInput = document.getElementById("newPersonalWord");
+  const initials = initialsInput.value.trim().toLocaleUpperCase("de-DE");
+  const word = wordInput.value.trim();
+  const message = document.getElementById("settingsMessage");
+  message.style.color = "";
+  message.textContent = "";
+
+  if (!/^[\p{L}]{2}$/u.test(initials)) {
+    message.textContent = "Bitte gib genau zwei Buchstaben als Kürzel ein.";
+    return;
+  }
+  if (!word) {
+    message.textContent = "Bitte gib ein persönliches Geheimwort ein.";
+    return;
+  }
+
+  message.textContent = "Wird gespeichert …";
+  try {
+    await googleSheetsRequest({ action: "saveWord", adminCode: CONFIG.adminCode, initials, word });
+    initialsInput.value = "";
+    wordInput.value = "";
+    await renderAdmin();
+    message.style.color = "#b8f0c2";
+    message.textContent = "Kürzel und Geheimwort wurden gespeichert.";
+  } catch (e) {
+    message.textContent = e.message;
+  }
+}
+
+async function deleteWord(initials) {
+  if (!confirm("Zuordnung für " + initials + " wirklich löschen?")) return;
+  try {
+    await googleSheetsRequest({ action: "deleteWord", adminCode: CONFIG.adminCode, initials });
+    await renderAdmin();
+  } catch (e) {
+    document.getElementById("settingsMessage").textContent = e.message;
+  }
+}
+
+async function editWord(initials) {
+  try {
+    const result = await googleSheetsRequest({ action: "listWords", adminCode: CONFIG.adminCode });
+    const word = (result.words || {})[initials] || "";
+    document.getElementById("newInitials").value = initials;
+    document.getElementById("newPersonalWord").value = word;
+    document.getElementById("newInitials").focus();
+  } catch (e) {
+    document.getElementById("settingsMessage").textContent = e.message;
+  }
+}
+
+async function loadSettingsIntoAdmin() {
+  document.getElementById("settingsMessage").textContent = "";
+  document.getElementById("settingsMessage").style.color = "";
+  await renderAdmin();
+}
+
+async function renderAdmin() {
+  const rows = document.getElementById("codeRows");
+  rows.innerHTML = '<tr><td colspan="3">Lade Zuordnungen …</td></tr>';
+  try {
+    const result = await googleSheetsRequest({ action: "listWords", adminCode: CONFIG.adminCode });
+    const entries = Object.entries(result.words || {}).sort((a, b) => a[0].localeCompare(b[0], "de"));
+    rows.innerHTML = entries.length
+      ? entries.map(([initials, word]) =>
+          "<tr><td>" + escapeHtml(initials) + "</td><td>" + escapeHtml(word) +
+          "</td><td><button class='secondary' onclick='editWord(" + JSON.stringify(initials) +
+          ")'>Ändern</button> <button class='secondary' onclick='deleteWord(" + JSON.stringify(initials) +
+          ")'>Löschen</button></td></tr>"
+        ).join("")
+      : '<tr><td colspan="3">Noch keine Kürzel angelegt.</td></tr>';
+  } catch (e) {
+    rows.innerHTML = '<tr><td colspan="3">' + escapeHtml(e.message) + '</td></tr>';
+  }
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+async function submitCode() {
+  const initials = document.getElementById("initials").value.trim().toLocaleUpperCase("de-DE");
+  const code = document.getElementById("code").value.trim();
+  const error = document.getElementById("error");
+  error.textContent = "";
+
+  if (!/^[\p{L}]{2}$/u.test(initials)) {
+    error.textContent = "Bitte gib genau zwei Buchstaben als Kürzel ein.";
+    return;
+  }
+  if (!code) {
+    error.textContent = "Bitte gib den Rätsel-Code ein.";
+    return;
+  }
+
+  error.textContent = "Deine Eingabe wird geprüft …";
+  try {
+    const result = await googleSheetsRequest({ action: "submit", initials, puzzleCode: code });
+    if (result.status === "late") {
+      show("late");
+      return;
+    }
+    if (result.status === "winner") {
+      document.getElementById("solution").textContent = result.word;
+      document.getElementById("winnerText").textContent = "";
+      show("success");
+    }
+  } catch (e) {
+    error.textContent = e.message;
+  }
+}
+
+function adminLogin() {
+  const value = document.getElementById("adminCode").value;
+  if (value !== CONFIG.adminCode) {
+    document.getElementById("adminError").textContent = "Admin-Code nicht korrekt.";
+    return;
+  }
+  loadSettingsIntoAdmin().then(() => show("admin"));
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+
+async function resetRound() {
+  if (!confirm("Möchtest du die Runde wirklich zurücksetzen? Danach kann wieder jemand als Erste/r gewinnen.")) return;
+  try {
+    await googleSheetsRequest({ action: "resetRound", adminCode: CONFIG.adminCode });
+    alert("Die Runde wurde zurückgesetzt.");
+  } catch (e) {
+    alert(e.message);
+  }
+}
+</script>
+
+</body>
+</html>
+
+
+

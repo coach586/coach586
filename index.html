@@ -4,12 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Das Geheimnis der Erde</title>
+<title>TIME</title>
 
 <style>
 :root {
   --gold:#ffd36e;
-  --panel:rgba(5,10,17,.91);
+  --panel:rgba(5,10,17,.91);x
   --text:#f7f9ff;
 }
 
@@ -63,10 +63,19 @@ h1 {
   font-size:clamp(1.7rem,5vw,3.3rem);
   line-height:1.12;
   margin:0 0 10px;
-  text-shadow:0 3px 18px #000;
+  text-shadow:0 3px 18px #6F7394;
+  color: #f7f9ff;
 }
 
-h2 { text-align:center; font-size:clamp(1.2rem,3vw,1.6rem); }
+h2 {
+  text-align: center;
+  font-size: clamp(1.2rem,3vw,1.6rem);
+  color: #f7f9ff;
+}
+
+  h1, h2, h3 {
+  color: #f7f9ff;
+}
 
 .subtitle {
   text-align:center;
@@ -329,12 +338,17 @@ input:focus {
   border-collapse:collapse;
   margin-top:18px;
 }
-
-.admin-table th,.admin-table td {
+.admin-table th,
+.admin-table td {
   text-align:left;
   padding:11px;
   border-bottom:1px solid #71839855;
   overflow-wrap:anywhere;
+  color:#f7f9ff !important;
+}
+
+.admin-table td {
+  color:#f7f9ff !important;
 }
 
 .admin-table th { color:var(--gold); }
@@ -506,13 +520,13 @@ footer {
 <section id="puzzle" class="screen">
 
   
-  <p class="subtitle"; style="font-family: futura, sans-serif; font-size: 24px;">Wer die Antwort jetzt noch nicht weiß der vergleicht selten zwischen klein und groß, obwohl er anfangs selbst einmal ganz klein war. Nachdem ihm im Deutschunterricht die ersten Buchstaben, alphabetisch, beigebracht wurden ging es seitdem immer abwechselnd mit der Mathematik.</p>
+  <p class="subtitle"; style="font-family: futura, sans-serif; font-size: 24px;">Wer die Antwort jetzt will der muss das Rätsel lösen. Doch dannach ist es nicht vorbei sondern es geht weiter. Wer nicht zwischen klein und groß vergleicht, obwohl er am Anfang selbst einmal ganz klein war, der kommt nicht zur Lösung. Nachdem dir im Deutschunterricht die ersten Buchstaben, alphabetisch, beigebracht wurden ging es seitdem immer abwechselnd mit der Mathematik, wodurch du schnell zur richtigen Lösung gelangt bist.</p>
 
   <div class="columns">
 
     <div class="panel earth-panel">
 
-      <span class="help-tag">Hilfestellung</span>
+      <span class="help-tag">Hilfestellung (nicht die Lösung), Bsp. 28,3° 42′ 8″ Nord -> NUR die 28 ist Wichtig)</span>
 
       <div class="earth-wrap">
 
@@ -573,9 +587,9 @@ footer {
 
       <label for="initials">Schreibe den dritten Buchstaben von deinem Vornamen und den ersten Buchstaben von deinem Nachnamen in Großbuchstaben in das Feld. Es gelten keine Spitznamen.  </label>
       <input id="initials" maxlength="2"
-             placeholder="z. B. Fabian Thiele -> BT" autocomplete="off">
+             placeholder="z. B. Morgan Freimann -> RF" autocomplete="off">
 
-      <label for="code">Habt ihr das Rätsel gelöst bekommt ihr einen Rätsel-Code. Diesen müsst ihr in das Feld eingeben. Seid ihr die Ersten habt ihr gewonnen!</label>
+      <label for="code">Habt ihr das Rätsel gelöst bekommt ihr einen 8-Stelligen Rätsel-Code. Diesen müsst ihr in das Feld eingeben. Seid ihr die Ersten habt ihr gewonnen!</label>
       <input id="code" placeholder="Rätsel-Code eingeben"
              autocomplete="off">
 
@@ -701,7 +715,7 @@ Schicke mir folgenden Code über WhatsApp und du bekommst als erste/r das Gesche
 
 <script>
 const CONFIG = {
-  puzzleCode: "sc",
+  puzzleCode: "A1E2F3N5",
   adminCode: "Admin",
   lateText:
     "Leider war schon jemand schneller als du. Aber keine Sorge, jeder bekommt einmal das Geschenk. Ein Buch an dem ich fast drei Jahre lang gearbeitet habe. Auch wenn du zu spät bist bekommst du schon einmal einen groben Überblick über die Story.",
@@ -892,6 +906,3 @@ async function resetRound() {
 
 </body>
 </html>
-
-
-
